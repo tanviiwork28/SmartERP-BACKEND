@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: smarterp-db
+    environment:
+      POSTGRES_DB: smarterp
+      POSTGRES_USER: smarterp
+      POSTGRES_PASSWORD: smarterp
+    ports:
+      - "5432:5432"
+    volumes:
+      - smarterp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smarterp"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: smarterp-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/smarterp
+      DB_USERNAME: smarterp
+      DB_PASSWORD: smarterp
+      JWT_SECRET: c21hcnRlcnAtc3VwZXItc2VjcmV0LWtleS1jaGFuZ2UtbWUtaW4tcHJvZHVjdGlvbi0xMjM0NTY3ODkw
+    ports:
+      - "8080:8080"
+
+volumes:
+  smarterp_pgdata:

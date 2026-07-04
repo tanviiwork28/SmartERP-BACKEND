@@ -1,0 +1,79 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.3'
+    id 'io.spring.dependency-management' version '1.1.6'
+}
+
+group = 'com.smarterp'
+version = '0.0.1-SNAPSHOT'
+description = 'SmartERP - Billing, Inventory & Accounting Management System'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// Lombok is compile-only but its annotation processor must also run,
+// so we make the annotationProcessor config feed compileOnly.
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    jjwtVersion       = '0.12.6'
+    mapstructVersion  = '1.6.3'
+    springdocVersion  = '2.8.5'
+    poiVersion        = '5.4.0'
+    jasperVersion     = '6.21.3'
+    lombokMapstruct   = '0.2.0'
+}
+
+dependencies {
+    // ---- Spring Boot starters ----
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    // ---- Database ----
+    runtimeOnly 'org.postgresql:postgresql'
+
+    // ---- JWT (jjwt) ----
+    implementation "io.jsonwebtoken:jjwt-api:${jjwtVersion}"
+    runtimeOnly  "io.jsonwebtoken:jjwt-impl:${jjwtVersion}"
+    runtimeOnly  "io.jsonwebtoken:jjwt-jackson:${jjwtVersion}"
+
+    // ---- OpenAPI / Swagger UI ----
+    implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
+
+    // ---- MapStruct (DTO <-> Entity mapping) ----
+    implementation     "org.mapstruct:mapstruct:${mapstructVersion}"
+    annotationProcessor "org.mapstruct:mapstruct-processor:${mapstructVersion}"
+
+    // ---- Lombok ----
+    compileOnly        'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    // Makes Lombok + MapStruct cooperate (generates getters before MapStruct runs)
+    annotationProcessor "org.projectlombok:lombok-mapstruct-binding:${lombokMapstruct}"
+
+    // ---- Reporting (used from Module 12 onward) ----
+    implementation "org.apache.poi:poi:${poiVersion}"
+    implementation "org.apache.poi:poi-ooxml:${poiVersion}"
+    implementation "net.sf.jasperreports:jasperreports:${jasperVersion}"
+
+    // ---- Tests ----
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testRuntimeOnly    'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

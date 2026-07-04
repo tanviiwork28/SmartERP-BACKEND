@@ -1,0 +1,52 @@
+spring:
+  application:
+    name: smarterp
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/smarterp_db}
+    username: postgres
+    # Set DB_PASSWORD in your environment; never commit the real password.
+    password: TANVIIWORK28@
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      # 'update' for local dev convenience. Use 'validate' + Flyway/Liquibase in prod.
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    show-sql: ${JPA_SHOW_SQL:true}
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        jdbc:
+          time_zone: UTC
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: always
+
+# ---- Application-specific config ----
+smarterp:
+  security:
+    jwt:
+      # Base64-encoded 256-bit secret. OVERRIDE in production via env var.
+      secret: ${JWT_SECRET:c21hcnRlcnAtc3VwZXItc2VjcmV0LWtleS1jaGFuZ2UtbWUtaW4tcHJvZHVjdGlvbi0xMjM0NTY3ODkw}
+      # Access token validity in milliseconds (default 24h)
+      expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+      issuer: SmartERP
+
+# ---- Swagger / OpenAPI ----
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+logging:
+  level:
+    com.smarterp: ${LOG_LEVEL:DEBUG}
+    org.springframework.security: INFO
